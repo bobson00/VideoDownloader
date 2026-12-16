@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080c18" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="影音下載神器" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <title>影音下載神器 — YouTube / Facebook / Threads / IG / X</title>
+  <style>
+    :root {
+      --bg: #080c18;
+      --bg-elev: #11182c;
+      --bg-card: rgba(20, 29, 51, 0.78);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #22d3ee;
+      --yt: #ff2b4a;
+      --fb: #1877f2;
+      --th: #c084fc;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", -apple-system, BlinkMacSystemFont, sans-serif;
+      background:
+        radial-gradient(900px 500px at 10% -10%, rgba(99, 102, 241, 0.22), transparent 60%),
+        radial-gradient(800px 450px at 90% 0%, rgba(34, 211, 238, 0.15), transparent 55%),
+        radial-gradient(600px 400px at 50% 100%, rgba(192, 132, 252, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 24px 20px 48px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+    }
+
+    .pill.yt { color: #ff7a8d; border-color: rgba(255, 43, 74, 0.35); background: rgba(255, 43, 74, 0.12); }
+    .pill.fb { color: #60a5fa; border-color: rgba(24, 119, 242, 0.35); background: rgba(24, 119, 242, 0.12); }
+    .pill.th { color: #d8b4fe; border-color: rgba(192, 132, 252, 0.35); background: rgba(192, 132, 252, 0.12); }
+    .pill.ig { color: #f472b6; border-color: rgba(236, 72, 153, 0.4); background: linear-gradient(135deg, rgba(236, 72, 153, 0.16), rgba(249, 115, 22, 0.16)); }
+    .pill.x  { color: #e2e8f0; border-color: rgba(226, 232, 240, 0.35); background: rgba(148, 163, 184, 0.14); }
+    .pill.mp3 { color: #5eead4; border-color: rgba(20, 184, 166, 0.4); background: rgba(20, 184, 166, 0.14); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .status-pill:hover { border-color: var(--border-strong); }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+      box-shadow: 0 0 8px var(--warn);
+    }
+    .dot.online { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .dot.offline { background: var(--err); box-shadow: 0 0 8px var(--err); }
+
+    /* Offline Alert */
+    .offline-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.38);
+      color: #fecaca;
+      font-size: 13.5px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .offline-banner.show { display: flex; }
+    .offline-banner code {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 6px;
+      border-radius: 6px;
+      color: #fff;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      padding: 22px 18px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.52);
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .dropzone.drag-active {
+      border-color: var(--accent-2);
+      background: rgba(34, 211, 238, 0.1);
+      transform: scale(1.01);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.15);
+    }
+
+    .drop-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .drop-hint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    textarea#urlInput {
+      flex: 1;
+      min-height: 46px;
+      max-height: 120px;
+      resize: vertical;
+      background: rgba(8, 12, 24, 0.85);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    textarea#urlInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.22);
+    }
+    textarea#urlInput::placeholder { color: #64748b; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); background: rgba(255, 255, 255, 0.14); }
+    .btn:active:not(:disabled) { transform: translateY(0); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #4f46e5);
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #818cf8, var(--accent));
+    }
+
+    .btn-mp3 {
+      background: linear-gradient(135deg, #0d9488, #0891b2);
+      box-shadow: 0 6px 18px rgba(13, 148, 136, 0.32);
+    }
+    .btn-mp3:hover:not(:disabled) {
+      background: linear-gradient(135deg, #14b8a6, #06b6d4);
+    }
+
+    .btn-secondary {
+      background: rgba(148, 163, 184, 0.12);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; border-radius: 9px; }
+    .btn-danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.35); color: #fca5a5; }
+    .btn-danger:hover:not(:disabled) { background: rgba(239, 68, 68, 0.28); }
+    .btn-ok { background: rgba(34, 197, 94, 0.18); border-color: rgba(34, 197, 94, 0.35); color: #86efac; }
+    .btn-ok:hover:not(:disabled) { background: rgba(34, 197, 94, 0.28); }
+
+    /* Controls bar */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .label-muted { font-size: 12.5px; color: var(--muted); font-weight: 500; }
+
+    select, input.text-input {
+      background: rgba(8, 12, 24, 0.85);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    select:focus, input.text-input:focus { border-color: var(--accent); }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-label input { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+
+    /* Detected badges & Preview */
+    .detected-bar {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(8, 12, 24, 0.55);
+      border: 1px solid var(--border);
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .detected-bar.show { display: flex; }
+
+    .preview-card {
+      display: none;
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: rgba(8, 12, 24, 0.65);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      gap: 14px;
+      align-items: center;
+    }
+    .preview-card.show { display: flex; }
+
+    .preview-thumb {
+      width: 148px;
+      height: 86px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+    }
+
+    .preview-info { flex: 1; min-width: 0; }
+    .preview-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      margin: 4px 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+    .preview-meta { font-size: 12px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* Folder Bar */
+    .folder-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 13px;
+    }
+
+    .folder-path {
+      flex: 1;
+      min-width: 180px;
+      background: rgba(8, 12, 24, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .advanced-panel {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .advanced-panel.show { display: flex; }
+
+    .auth-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12.5px;
+    }
+    .btn-logged {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
+    .btn-logged:hover:not(:disabled) {
+      background: rgba(34, 197, 94, 0.26);
+    }
+
+    /* Queue */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .section-head h2 { font-size: 15.5px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+
+    .queue-empty {
+      text-align: center;
+      padding: 34px 16px;
+      color: var(--muted);
+      font-size: 13.5px;
+    }
+
+    .job-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .job-item {
+      display: flex;
+      gap: 14px;
+      padding: 13px 14px;
+      border-radius: 13px;
+      background: rgba(10, 15, 30, 0.72);
+      border: 1px solid var(--border);
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+    .job-item:hover { border-color: var(--border-strong); }
+
+    .job-thumb {
+      width: 96px;
+      height: 58px;
+      border-radius: 9px;
+      object-fit: cover;
+      background: #1e293b;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 12px;
+      overflow: hidden;
+    }
+    .job-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .job-body { flex: 1; min-width: 0; }
+    .job-top { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .job-title {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+    .job-sub {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 7px;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: rgba(148, 163, 184, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .progress-fill.completed { background: linear-gradient(90deg, #16a34a, #22c55e); }
+    .progress-fill.failed, .progress-fill.cancelled { background: var(--err); }
+
+    .job-error {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #fca5a5;
+      word-break: break-word;
+    }
+
+    .job-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Global Drag Overlay */
+    .drag-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 12, 24, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: none;
+      place-items: center;
+      pointer-events: none;
+    }
+    .drag-overlay.show { display: grid; }
+    .drag-overlay-box {
+      padding: 40px 56px;
+      border-radius: 24px;
+      border: 2.5px dashed var(--accent-2);
+      background: rgba(17, 24, 44, 0.9);
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(34, 211, 238, 0.25);
+    }
+    .drag-overlay-box h2 { font-size: 22px; margin-bottom: 6px; }
+    .drag-overlay-box p { color: var(--muted); font-size: 14px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 9998;
+      max-width: 380px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* QR Code Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, 0.78);
+      backdrop-filter: blur(8px);
+      z-index: 9990;
+      display: none;
+      place-items: center;
+      padding: 16px;
+    }
+    .modal-backdrop.show { display: grid; }
+    .modal-box {
+      width: 100%;
+      max-width: 400px;
+      background: #11182c;
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .modal-box h3 { font-size: 17px; margin-bottom: 6px; }
+    .modal-box p { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+    .qr-wrap {
+      background: #fff;
+      padding: 14px;
+      border-radius: 16px;
+      display: inline-block;
+      margin-bottom: 12px;
+    }
+    .qr-wrap img { width: 210px; height: 210px; display: block; }
+    .qr-url {
+      background: rgba(8, 12, 24, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-family: Consolas, monospace;
+      font-size: 13px;
+      color: var(--accent-2);
+      word-break: break-all;
+      margin-bottom: 14px;
+    }
+
+    body.remote-client .pc-only { display: none !important; }
+
+    @media (max-width: 680px) {
+      .container { padding: 14px 12px calc(32px + env(safe-area-inset-bottom)); }
+      .card { padding: 14px; border-radius: 14px; }
+      .dropzone { padding: 14px 12px; }
+      .drop-title { font-size: 14.5px; }
+      .input-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .input-row textarea#urlInput { grid-column: 1 / -1; min-height: 54px; font-size: 15px; }
+      .btn { min-height: 42px; padding: 9px 12px; font-size: 13.5px; }
+      .btn-sm { min-height: 36px; }
+      .preview-card { flex-direction: column; align-items: stretch; }
+      .preview-thumb { width: 100%; height: 180px; }
+      .job-item { flex-direction: column; align-items: stretch; }
+      .job-thumb { width: 100%; height: 150px; }
+      .job-actions { flex-direction: row; flex-wrap: wrap; }
+      .job-actions > * { flex: 1; min-width: 110px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div id="dragOverlay" class="drag-overlay">
+    <div class="drag-overlay-box">
+      <h2>放開即可加入影片連結或擷取 MP3</h2>
+      <p>支援 YouTube、Facebook、Threads、IG、X 網址，或直接拖入本機影片檔（MP4 / MOV / MKV）轉存 MP3 音樂</p>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </div>
+        <div>
+          <h1>影音下載神器</h1>
+          <div class="brand-sub" style="flex-wrap:wrap;">
+            <span class="pill yt">YouTube</span>
+            <span class="pill fb">Facebook</span>
+            <span class="pill th">Threads</span>
+            <span class="pill ig">Instagram</span>
+            <span class="pill x">X (Twitter)</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button id="qrOpenBtn" class="btn btn-sm btn-secondary pc-only" type="button" title="用手機掃描 QR Code 開啟手機版網頁">
+          📱 手機掃碼連線
+        </button>
+        <button id="statusPill" class="status-pill" type="button" title="點擊重新檢查引擎連線">
+          <span id="statusDot" class="dot"></span>
+          <span id="statusText">連線檢查中...</span>
+        </button>
+      </div>
+    </header>
+
+    <div id="offlineBanner" class="offline-banner">
+      <div>
+        <strong>尚未連線至本機下載引擎：</strong>
+        請先啟動 <code>VideoDownloader.exe</code>（或執行 <code>VideoDownloader.exe --server-only</code>），開啟後網頁會自動重新連線。
+      </div>
+      <button id="retryConnBtn" class="btn btn-sm btn-secondary" type="button">重新連線</button>
+    </div>
+
+    <!-- Input & Dropzone Card -->
+    <section class="card">
+      <div id="dropzone" class="dropzone">
+        <div class="drop-title">直接拖曳影片連結到此視窗，或貼上連結</div>
+        <div class="drop-hint">支援網址下載 MP4 影片或直接擷取 MP3 音樂；也可拖入本機影片檔直接轉存 MP3</div>
+
+        <div class="input-row">
+          <textarea
+            id="urlInput"
+            rows="2"
+            placeholder="在此貼上或拖入 YouTube / Facebook / Threads / IG / X 影片網址..."
+          ></textarea>
+          <button id="pasteBtn" class="btn btn-secondary" type="button" title="從剪貼簿貼上">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            貼上
+          </button>
+          <button id="inspectBtn" class="btn btn-secondary" type="button">解析預覽</button>
+          <button id="downloadBtn" class="btn btn-primary" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            下載影片
+          </button>
+          <button id="downloadMp3Btn" class="btn btn-mp3" type="button" title="直接將影片音樂擷取並存成 .mp3 檔案">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+            下載 MP3
+          </button>
+        </div>
+
+        <div id="detectedBar" class="detected-bar"></div>
+      </div>
+
+      <div id="previewCard" class="preview-card">
+        <img id="previewThumb" class="preview-thumb" alt="影片縮圖" />
+        <div class="preview-info">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="previewPlatform" class="pill"></span>
+            <span id="previewExtra" class="label-muted"></span>
+          </div>
+          <div id="previewTitle" class="preview-title"></div>
+          <div id="previewMeta" class="preview-meta"></div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+          <button id="previewDownloadBtn" class="btn btn-primary" type="button">下載影片</button>
+          <button id="previewMp3Btn" class="btn btn-mp3" type="button">存成 MP3</button>
+        </div>
+      </div>
+
+      <div class="controls-bar">
+        <div class="control-group">
+          <span class="label-muted">畫質 / 格式：</span>
+          <select id="qualitySelect">
+            <option value="best">最佳畫質 (MP4)</option>
+            <option value="1080">1080p Full HD (MP4)</option>
+            <option value="720">720p HD (MP4)</option>
+            <option value="480">480p (MP4)</option>
+            <option value="audio_320">純音樂 MP3 (320kbps 高音質)</option>
+            <option value="audio">純音樂 MP3 (192kbps 標準)</option>
+          </select>
+          <button id="localMp3Btn" class="btn btn-sm btn-secondary" type="button" title="選擇電腦中的影片檔，擷取並存成 .mp3">本機影片轉 MP3</button>
+          <input id="localVideoInput" type="file" accept="video/*,audio/*,.mp4,.mkv,.mov,.webm,.avi,.m4v,.m4a" style="display:none;" />
+        </div>
+
+        <div class="control-group">
+          <label class="toggle-label" title="開啟後，拖曳連結進來會直接開始下載">
+            <input type="checkbox" id="autoDownloadCheck" />
+            拖入連結直接開始下載
+          </label>
+          <button id="toggleAdvancedBtn" class="btn btn-sm btn-secondary" type="button">進階設定</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Folder & Advanced Settings Card -->
+    <section class="card" style="padding:15px 18px;">
+      <div class="folder-bar pc-only">
+        <span class="label-muted">儲存資料夾：</span>
+        <div id="folderPath" class="folder-path">載入中...</div>
+        <button id="pickFolderBtn" class="btn btn-sm btn-secondary" type="button">變更資料夾</button>
+        <button id="openFolderBtn" class="btn btn-sm btn-secondary" type="button">開啟資料夾</button>
+      </div>
+
+      <div class="auth-bar pc-only" id="authBar">
+        <span class="label-muted" title="若 IG / FB / X 影片設有年齡、受眾限制或需登入才能觀看，點此登入一次即可下載">登入解鎖限閱影片：</span>
+        <button class="btn btn-sm btn-secondary" type="button" data-login="instagram" id="loginBtn-instagram">登入 IG</button>
+        <button class="btn btn-sm btn-secondary" type="button" data-login="facebook" id="loginBtn-facebook">登入 FB</button>
+        <button class="btn btn-sm btn-secondary" type="button" data-login="x" id="loginBtn-x">登入 X</button>
+        <button class="btn btn-sm btn-secondary" type="button" data-login="threads" id="loginBtn-threads">登入 Threads</button>
+        <button class="btn btn-sm btn-secondary" type="button" id="importCookiesBtn" title="匯入由瀏覽器外掛匯出的 Netscape cookies.txt">匯入 cookies.txt</button>
+        <button class="btn btn-sm btn-danger" type="button" id="logoutCookiesBtn" style="display:none;">清除登入</button>
+      </div>
+
+      <div id="advancedPanel" class="advanced-panel">
+        <div class="control-group">
+          <span class="label-muted">Cookie 來源模式：</span>
+          <select id="cookieSelect">
+            <option value="auto">自動（使用上方已登入帳號 / 匯入的 Cookie）</option>
+            <option value="none">不使用 Cookie（僅公開影片）</option>
+            <option value="firefox">Firefox 瀏覽器</option>
+            <option value="chrome">Google Chrome（受系統加密時請改用上方登入）</option>
+            <option value="edge">Microsoft Edge（受系統加密時請改用上方登入）</option>
+          </select>
+        </div>
+        <div class="control-group" style="flex:1;min-width:240px;">
+          <span class="label-muted">本機引擎位址：</span>
+          <input id="apiBaseInput" class="text-input" style="flex:1;" value="http://127.0.0.1:18765" />
+          <button id="saveApiBtn" class="btn btn-sm btn-secondary" type="button">套用</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Queue Card -->
+    <section class="card">
+      <div class="section-head">
+        <h2>
+          下載佇列
+          <span id="queueCount" class="pill" style="font-size:11.5px;">0</span>
+        </h2>
+        <button id="clearFinishedBtn" class="btn btn-sm btn-secondary" type="button">清除已完成</button>
+      </div>
+      <div id="jobList" class="job-list">
+        <div class="queue-empty">尚無下載任務 — 拖曳或貼上 YouTube、Facebook、Threads、IG、X 連結即可開始！</div>
+      </div>
+    </section>
+  </div>
+
+  <div id="qrModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3>📱 手機掃碼開啟網頁版</h3>
+      <p>請確保手機與電腦連在<strong>同一個 Wi-Fi</strong>，用 iPhone / Android 相機掃描即可開啟手機版介面並直接存檔到手機（也可加入手機主畫面）。</p>
+      <div class="qr-wrap"><img id="qrImg" alt="QR Code" /></div>
+      <div id="qrUrlText" class="qr-url">載入中...</div>
+      <div style="display:flex;gap:8px;justify-content:center;">
+        <button id="qrCopyBtn" class="btn btn-sm btn-primary" type="button">複製網址</button>
+        <button id="qrCloseBtn" class="btn btn-sm btn-secondary" type="button">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const DEFAULT_API = (window.location.protocol === "http:" || window.location.protocol === "https:")
+        ? window.location.origin
+        : (localStorage.getItem("vd_api_base") || "http://127.0.0.1:18765");
+
+      let apiBase = DEFAULT_API.replace(/\/+$/, "");
+      let serverOnline = false;
+      let isLocalClient = true;
+      let currentDownloadDir = "";
+      let dragCounter = 0;
+      let lastInspectedUrl = "";
+
+      const el = {
+        statusPill: document.getElementById("statusPill"),
+        statusDot: document.getElementById("statusDot"),
+        statusText: document.getElementById("statusText"),
+        qrOpenBtn: document.getElementById("qrOpenBtn"),
+        qrModal: document.getElementById("qrModal"),
+        qrImg: document.getElementById("qrImg"),
+        qrUrlText: document.getElementById("qrUrlText"),
+        qrCopyBtn: document.getElementById("qrCopyBtn"),
+        qrCloseBtn: document.getElementById("qrCloseBtn"),
+        offlineBanner: document.getElementById("offlineBanner"),
+        retryConnBtn: document.getElementById("retryConnBtn"),
+        dropzone: document.getElementById("dropzone"),
+        dragOverlay: document.getElementById("dragOverlay"),
+        urlInput: document.getElementById("urlInput"),
+        pasteBtn: document.getElementById("pasteBtn"),
+        inspectBtn: document.getElementById("inspectBtn"),
+        downloadBtn: document.getElementById("downloadBtn"),
+        downloadMp3Btn: document.getElementById("downloadMp3Btn"),
+        detectedBar: document.getElementById("detectedBar"),
+        previewCard: document.getElementById("previewCard"),
+        previewThumb: document.getElementById("previewThumb"),
+        previewPlatform: document.getElementById("previewPlatform"),
+        previewExtra: document.getElementById("previewExtra"),
+        previewTitle: document.getElementById("previewTitle"),
+        previewMeta: document.getElementById("previewMeta"),
+        previewDownloadBtn: document.getElementById("previewDownloadBtn"),
+        previewMp3Btn: document.getElementById("previewMp3Btn"),
+        qualitySelect: document.getElementById("qualitySelect"),
+        localMp3Btn: document.getElementById("localMp3Btn"),
+        localVideoInput: document.getElementById("localVideoInput"),
+        autoDownloadCheck: document.getElementById("autoDownloadCheck"),
+        toggleAdvancedBtn: document.getElementById("toggleAdvancedBtn"),
+        advancedPanel: document.getElementById("advancedPanel"),
+        folderPath: document.getElementById("folderPath"),
+        pickFolderBtn: document.getElementById("pickFolderBtn"),
+        openFolderBtn: document.getElementById("openFolderBtn"),
+        authBar: document.getElementById("authBar"),
+        importCookiesBtn: document.getElementById("importCookiesBtn"),
+        logoutCookiesBtn: document.getElementById("logoutCookiesBtn"),
+        cookieSelect: document.getElementById("cookieSelect"),
+        apiBaseInput: document.getElementById("apiBaseInput"),
+        saveApiBtn: document.getElementById("saveApiBtn"),
+        queueCount: document.getElementById("queueCount"),
+        clearFinishedBtn: document.getElementById("clearFinishedBtn"),
+        jobList: document.getElementById("jobList"),
+        toast: document.getElementById("toast"),
+      };
+
+      el.apiBaseInput.value = apiBase;
+      el.autoDownloadCheck.checked = localStorage.getItem("vd_auto_dl") === "1";
+      el.qualitySelect.value = localStorage.getItem("vd_quality") || "best";
+
+      el.autoDownloadCheck.addEventListener("change", () => {
+        localStorage.setItem("vd_auto_dl", el.autoDownloadCheck.checked ? "1" : "0");
+      });
+      el.qualitySelect.addEventListener("change", () => {
+        localStorage.setItem("vd_quality", el.qualitySelect.value);
+      });
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3200);
+      }
+
+      function detectPlatform(url) {
+        try {
+          let host = new URL(url).hostname.toLowerCase();
+          host = host.replace(/^(www\.|m\.|mobile\.)/, "");
+          if (host === "youtube.com" || host === "youtu.be" || host.endsWith(".youtube.com")) return "youtube";
+          if (host === "facebook.com" || host === "fb.watch" || host === "fb.com" || host.endsWith(".facebook.com")) return "facebook";
+          if (host === "threads.net" || host === "threads.com" || host.endsWith(".threads.net") || host.endsWith(".threads.com")) return "threads";
+          if (host === "instagram.com" || host === "instagr.am" || host === "ddinstagram.com" || host === "kkinstagram.com" || host.endsWith(".instagram.com")) return "instagram";
+          if (host === "x.com" || host === "twitter.com" || host === "fxtwitter.com" || host === "vxtwitter.com" || host === "fixupx.com" || host === "fixvx.com" || host.endsWith(".x.com") || host.endsWith(".twitter.com")) return "x";
+        } catch {}
+        return "unknown";
+      }
+
+      function platformLabel(p) {
+        if (p === "youtube") return { text: "YouTube", cls: "yt" };
+        if (p === "facebook") return { text: "Facebook", cls: "fb" };
+        if (p === "threads") return { text: "Threads", cls: "th" };
+        if (p === "instagram") return { text: "Instagram", cls: "ig" };
+        if (p === "x") return { text: "X", cls: "x" };
+        if (p === "local") return { text: "本機轉 MP3", cls: "mp3" };
+        return { text: "不支援", cls: "" };
+      }
+
+      function extractUrls(text) {
+        if (!text) return [];
+        const matches = text.match(/https?:\/\/[^\s<>"'\]\)]+/g) || [];
+        const seen = new Set();
+        const out = [];
+        for (let u of matches) {
+          u = u.replace(/[.,;:!?"'）)】》」』]+$/, "");
+          if (u && !seen.has(u)) {
+            seen.add(u);
+            out.push(u);
+          }
+        }
+        return out;
+      }
+
+      function formatDuration(sec) {
+        if (!sec || isNaN(sec)) return "";
+        const s = Math.floor(sec);
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const r = s % 60;
+        if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+        return `${m}:${String(r).padStart(2, "0")}`;
+      }
+
+      function thumbProxy(url) {
+        if (!url) return "";
+        return `${apiBase}/api/thumb?url=${encodeURIComponent(url)}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function updateDetectedBadges() {
+        const urls = extractUrls(el.urlInput.value);
+        if (!urls.length) {
+          el.detectedBar.classList.remove("show");
+          el.detectedBar.innerHTML = "";
+          el.previewCard.classList.remove("show");
+          return;
+        }
+        const supported = urls.filter(u => detectPlatform(u) !== "unknown");
+        el.detectedBar.innerHTML =
+          `<span class="label-muted">偵測到 ${urls.length} 個連結：</span>` +
+          urls.map(u => {
+            const p = detectPlatform(u);
+            const info = platformLabel(p);
+            const short = u.length > 46 ? u.slice(0, 44) + "…" : u;
+            return `<span class="pill ${info.cls}" title="${escapeHtml(u)}">${info.text} · ${escapeHtml(short)}</span>`;
+          }).join("");
+        el.detectedBar.classList.add("show");
+        el.downloadBtn.textContent = supported.length > 1 ? `批次下載 (${supported.length})` : "下載影片";
+        el.downloadMp3Btn.textContent = supported.length > 1 ? `批次 MP3 (${supported.length})` : "下載 MP3";
+      }
+
+      el.urlInput.addEventListener("input", updateDetectedBadges);
+
+      async function apiFetch(path, options = {}) {
+        const resp = await fetch(`${apiBase}${path}`, {
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          ...options,
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+        return data;
+      }
+
+      async function checkHealth() {
+        try {
+          const data = await apiFetch("/api/health");
+          serverOnline = true;
+          isLocalClient = data.is_local_client !== false;
+          document.body.classList.toggle("remote-client", !isLocalClient);
+          currentDownloadDir = data.download_dir || "";
+          el.folderPath.textContent = currentDownloadDir;
+          el.statusDot.className = "dot online";
+          el.statusText.textContent = !isLocalClient
+            ? "已連線至電腦引擎"
+            : (data.ffmpeg_ready ? "本機引擎已連線 (FFmpeg 就緒)" : "本機引擎已連線");
+          el.offlineBanner.classList.remove("show");
+          return true;
+        } catch {
+          serverOnline = false;
+          el.statusDot.className = "dot offline";
+          el.statusText.textContent = "本機引擎未連線";
+          el.offlineBanner.classList.add("show");
+          return false;
+        }
+      }
+
+      async function inspectCurrentUrl() {
+        const urls = extractUrls(el.urlInput.value);
+        if (!urls.length) {
+          showToast("請先拖曳或貼上影片連結");
+          return;
+        }
+        const target = urls[0];
+        if (detectPlatform(target) === "unknown") {
+          showToast("目前僅支援 YouTube、Facebook、Threads、IG 與 X 連結");
+          return;
+        }
+        if (!serverOnline && !(await checkHealth())) {
+          showToast("請先啟動 VideoDownloader.exe 本機引擎");
+          return;
+        }
+
+        el.inspectBtn.disabled = true;
+        el.inspectBtn.textContent = "解析中...";
+        try {
+          const info = await apiFetch("/api/inspect", {
+            method: "POST",
+            body: JSON.stringify({
+              url: target,
+              cookies_browser: el.cookieSelect.value || null,
+            }),
+          });
+          lastInspectedUrl = target;
+          const pl = platformLabel(info.platform);
+          el.previewPlatform.className = `pill ${pl.cls}`;
+          el.previewPlatform.textContent = pl.text;
+          el.previewTitle.textContent = info.title || target;
+          const parts = [];
+          if (info.uploader) parts.push(`作者：${info.uploader}`);
+          if (info.duration) parts.push(`片長：${formatDuration(info.duration)}`);
+          if (info.height) parts.push(`最高解析度：${info.height}p`);
+          if (info.video_count > 1) parts.push(`含 ${info.video_count} 段影片`);
+          el.previewMeta.textContent = parts.join("  •  ");
+          el.previewExtra.textContent = info.available_heights?.length
+            ? `可用畫質：${info.available_heights.slice(0, 5).map(h => h + "p").join(" / ")}`
+            : "";
+          if (info.thumbnail) {
+            el.previewThumb.src = thumbProxy(info.thumbnail);
+            el.previewThumb.style.display = "block";
+          } else {
+            el.previewThumb.style.display = "none";
+          }
+          el.previewCard.classList.add("show");
+          showToast("影片解析成功！");
+        } catch (err) {
+          el.previewCard.classList.remove("show");
+          showToast(`解析失敗：${err.message}`);
+        } finally {
+          el.inspectBtn.disabled = false;
+          el.inspectBtn.textContent = "解析預覽";
+        }
+      }
+
+      async function startDownload(explicitUrls = null, qualityOverride = null) {
+        const urls = explicitUrls || extractUrls(el.urlInput.value);
+        if (!urls.length) {
+          showToast("請先拖曳或貼上影片連結");
+          return;
+        }
+        const supported = urls.filter(u => detectPlatform(u) !== "unknown");
+        if (!supported.length) {
+          showToast("找不到支援的 YouTube / Facebook / Threads / IG / X 連結");
+          return;
+        }
+        if (!serverOnline && !(await checkHealth())) {
+          showToast("尚未連線至本機下載引擎，請先開啟 VideoDownloader.exe");
+          return;
+        }
+
+        const chosenQuality = qualityOverride || el.qualitySelect.value;
+        el.downloadBtn.disabled = true;
+        el.downloadMp3Btn.disabled = true;
+        try {
+          const data = await apiFetch("/api/download", {
+            method: "POST",
+            body: JSON.stringify({
+              urls: supported,
+              quality: chosenQuality,
+              cookies_browser: el.cookieSelect.value || null,
+            }),
+          });
+          const modeTxt = chosenQuality.startsWith("audio") ? "MP3 音樂下載" : "下載";
+          showToast(`已加入 ${data.jobs.length} 個${modeTxt}任務！`);
+          el.urlInput.value = "";
+          el.previewCard.classList.remove("show");
+          updateDetectedBadges();
+          await refreshJobs();
+        } catch (err) {
+          showToast(`無法開始下載：${err.message}`);
+        } finally {
+          el.downloadBtn.disabled = false;
+          el.downloadMp3Btn.disabled = false;
+        }
+      }
+
+      function currentMp3Quality() {
+        return el.qualitySelect.value === "audio_320" ? "audio_320" : "audio";
+      }
+
+      async function extractLocalVideoToMp3(file) {
+        if (!file) return;
+        if (!serverOnline && !(await checkHealth())) {
+          showToast("尚未連線至本機下載引擎，請先開啟 VideoDownloader.exe");
+          return;
+        }
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("bitrate", el.qualitySelect.value === "audio_320" ? "320" : "192");
+        showToast(`正在將「${file.name}」轉存為 MP3...`);
+        try {
+          const resp = await fetch(`${apiBase}/api/extract-mp3`, { method: "POST", body: fd });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) throw new Error(data.error || `HTTP ${resp.status}`);
+          showToast("已開始轉存 MP3！");
+          await refreshJobs();
+        } catch (err) {
+          showToast(`轉檔失敗：${err.message}`);
+        }
+      }
+
+      function statusBadge(job) {
+        const map = {
+          queued: ["排隊中", ""],
+          inspecting: ["解析中...", ""],
+          downloading: [`下載中 ${job.progress || 0}%`, ""],
+          processing: ["合併 / 轉檔中...", ""],
+          completed: ["下載完成", "ok"],
+          failed: ["下載失敗", "err"],
+          cancelled: ["已取消", "err"],
+        };
+        const [label, kind] = map[job.status] || [job.status, ""];
+        const color = kind === "ok" ? "#86efac" : kind === "err" ? "#fca5a5" : "#93c5fd";
+        return `<span style="color:${color};font-weight:600;">${label}</span>`;
+      }
+
+      async function refreshJobs() {
+        if (!serverOnline) return;
+        try {
+          const data = await apiFetch("/api/jobs");
+          const jobs = data.jobs || [];
+          if (data.download_dir && data.download_dir !== currentDownloadDir) {
+            currentDownloadDir = data.download_dir;
+            el.folderPath.textContent = currentDownloadDir;
+          }
+          el.queueCount.textContent = String(jobs.length);
+          if (!jobs.length) {
+            el.jobList.innerHTML = `<div class="queue-empty">尚無下載任務 — 拖曳或貼上 YouTube、Facebook、Threads、IG、X 連結即可開始！</div>`;
+            return;
+          }
+
+          el.jobList.innerHTML = jobs.map(job => {
+            const pl = platformLabel(job.platform);
+            const active = ["queued", "inspecting", "downloading", "processing"].includes(job.status);
+            const subParts = [statusBadge(job)];
+            if (job.quality === "audio_320") subParts.push("MP3 音樂 (320kbps)");
+            else if (job.quality === "audio") subParts.push("MP3 音樂 (192kbps)");
+            else if (job.quality && job.quality !== "best") subParts.push(`${job.quality}p MP4`);
+            else subParts.push("最佳畫質 MP4");
+            if (job.speed) subParts.push(escapeHtml(job.speed));
+            if (job.eta) subParts.push(`剩餘 ${escapeHtml(job.eta)}`);
+            if (job.filename) subParts.push(escapeHtml(job.filename));
+
+            const thumbHtml = job.thumbnail
+              ? `<img src="${thumbProxy(job.thumbnail)}" alt="" loading="lazy" />`
+              : `<span>${pl.text}</span>`;
+
+            let actionsHtml = "";
+            if (active) {
+              actionsHtml = `<button class="btn btn-sm btn-danger" data-action="cancel" data-id="${job.id}">取消</button>`;
+            } else if (job.status === "completed") {
+              const isMp3 = (job.filename || "").toLowerCase().endsWith(".mp3");
+              const toMp3Btn = isMp3
+                ? ""
+                : `<button class="btn btn-sm btn-mp3" data-action="to-mp3" data-id="${job.id}" title="將此影片檔擷取另存成 .mp3 音樂">轉存 MP3</button>`;
+              const saveBtnCls = isLocalClient ? "btn-secondary" : "btn-ok";
+              const saveLabel = isLocalClient ? "瀏覽器另存" : "存到手機";
+              actionsHtml = `
+                <button class="btn btn-sm btn-ok pc-only" data-action="open" data-filepath="${escapeHtml(job.filepath)}" data-folder="${escapeHtml(job.output_dir || '')}">開啟資料夾</button>
+                ${toMp3Btn}
+                <a class="btn btn-sm ${saveBtnCls}" href="${apiBase}/api/files/${job.id}" download style="text-decoration:none;">${saveLabel}</a>
+              `;
+            } else {
+              actionsHtml = `<button class="btn btn-sm btn-secondary" data-action="retry" data-url="${escapeHtml(job.url)}" data-quality="${escapeHtml(job.quality)}">重試</button>`;
+            }
+
+            return `
+              <div class="job-item">
+                <div class="job-thumb">${thumbHtml}</div>
+                <div class="job-body">
+                  <div class="job-top">
+                    <span class="pill ${pl.cls}" style="padding:2px 8px;font-size:11px;">${pl.text}</span>
+                    <div class="job-title" title="${escapeHtml(job.title || job.url)}">${escapeHtml(job.title || job.url)}</div>
+                  </div>
+                  <div class="job-sub">${subParts.join(" · ")}</div>
+                  <div class="progress-track">
+                    <div class="progress-fill ${job.status}" style="width:${Math.max(0, Math.min(100, job.progress || 0))}%"></div>
+                  </div>
+                  ${job.error ? `<div class="job-error">${escapeHtml(job.error)}</div>` : ""}
+                </div>
+                <div class="job-actions">${actionsHtml}</div>
+              </div>
+            `;
+          }).join("");
+        } catch {
+          await checkHealth();
+        }
+      }
+
+      // Queue action delegation
+      el.jobList.addEventListener("click", async (e) => {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const action = btn.dataset.action;
+        if (action === "cancel") {
+          await apiFetch(`/api/jobs/${btn.dataset.id}/cancel`, { method: "POST" }).catch(() => {});
+          refreshJobs();
+        } else if (action === "open") {
+          await apiFetch("/api/open-folder", {
+            method: "POST",
+            body: JSON.stringify({
+              filepath: btn.dataset.filepath,
+              folder: btn.dataset.folder || currentDownloadDir,
+            }),
+          }).catch(err => showToast(err.message));
+        } else if (action === "to-mp3") {
+          btn.disabled = true;
+          try {
+            const bitrate = el.qualitySelect.value === "audio_320" ? "320" : "192";
+            await apiFetch(`/api/jobs/${btn.dataset.id}/to-mp3`, {
+              method: "POST",
+              body: JSON.stringify({ bitrate }),
+            });
+            showToast("正在將影片擷取並轉存為 MP3...");
+            refreshJobs();
+          } catch (err) {
+            showToast(`轉存 MP3 失敗：${err.message}`);
+            btn.disabled = false;
+          }
+        } else if (action === "retry") {
+          el.qualitySelect.value = btn.dataset.quality || "best";
+          startDownload([btn.dataset.url]);
+        }
+      });
+
+      // Handle incoming URLs (from drag-drop or paste)
+      function ingestUrls(urls, sourceLabel = "") {
+        if (!urls.length) {
+          showToast("未偵測到有效的網址");
+          return;
+        }
+        const existing = extractUrls(el.urlInput.value);
+        const merged = Array.from(new Set([...existing, ...urls]));
+        el.urlInput.value = merged.join("\n");
+        updateDetectedBadges();
+
+        if (el.autoDownloadCheck.checked) {
+          startDownload(merged);
+        } else if (merged.length === 1 && detectPlatform(merged[0]) !== "unknown") {
+          showToast(`${sourceLabel}已偵測連結，正在解析預覽...`);
+          inspectCurrentUrl();
+        } else {
+          showToast(`${sourceLabel}已加入 ${urls.length} 個連結`);
+        }
+      }
+
+      // Drag & Drop extraction (URLs, HTML links, .url / .txt files)
+      async function extractUrlsFromDataTransfer(dt) {
+        let collected = [];
+        const uriList = dt.getData("text/uri-list");
+        if (uriList) collected.push(...extractUrls(uriList));
+
+        const plain = dt.getData("text/plain");
+        if (plain) collected.push(...extractUrls(plain));
+
+        const htmlData = dt.getData("text/html");
+        if (htmlData) {
+          const hrefs = [...htmlData.matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)].map(m => m[1]);
+          collected.push(...hrefs);
+        }
+
+        if (dt.files && dt.files.length) {
+          for (const file of dt.files) {
+            if (/\.(url|txt|webloc)$/i.test(file.name) || file.size < 200 * 1024) {
+              try {
+                const txt = await file.text();
+                collected.push(...extractUrls(txt));
+              } catch {}
+            }
+          }
+        }
+        return Array.from(new Set(collected));
+      }
+
+      // Prevent browser/WebView2 from navigating on drop anywhere
+      window.addEventListener("dragenter", (e) => {
+        e.preventDefault();
+        dragCounter++;
+        el.dragOverlay.classList.add("show");
+        el.dropzone.classList.add("drag-active");
+      });
+
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+      });
+
+      window.addEventListener("dragleave", (e) => {
+        e.preventDefault();
+        dragCounter = Math.max(0, dragCounter - 1);
+        if (dragCounter === 0) {
+          el.dragOverlay.classList.remove("show");
+          el.dropzone.classList.remove("drag-active");
+        }
+      });
+
+      window.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        dragCounter = 0;
+        el.dragOverlay.classList.remove("show");
+        el.dropzone.classList.remove("drag-active");
+        const mediaFiles = [];
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          for (const file of e.dataTransfer.files) {
+            if (/\.(mp4|mkv|mov|webm|avi|m4v|flv|wmv|m4a|wav)$/i.test(file.name)) {
+              mediaFiles.push(file);
+            }
+          }
+        }
+        if (mediaFiles.length) {
+          for (const f of mediaFiles) {
+            await extractLocalVideoToMp3(f);
+          }
+          return;
+        }
+        const urls = await extractUrlsFromDataTransfer(e.dataTransfer);
+        ingestUrls(urls, "拖曳成功！");
+      });
+
+      // Global Ctrl+V paste support
+      window.addEventListener("paste", (e) => {
+        if (document.activeElement === el.urlInput || document.activeElement === el.apiBaseInput) {
+          setTimeout(updateDetectedBadges, 20);
+          return;
+        }
+        const text = (e.clipboardData || window.clipboardData)?.getData("text");
+        const urls = extractUrls(text);
+        if (urls.length) {
+          e.preventDefault();
+          ingestUrls(urls, "貼上成功！");
+        }
+      });
+
+      // Button events
+      el.pasteBtn.addEventListener("click", async () => {
+        try {
+          const txt = await navigator.clipboard.readText();
+          const urls = extractUrls(txt);
+          if (urls.length) {
+            ingestUrls(urls, "剪貼簿貼上！");
+          } else {
+            el.urlInput.focus();
+            showToast("剪貼簿中沒有偵測到網址");
+          }
+        } catch {
+          el.urlInput.focus();
+          showToast("請直接按 Ctrl+V 貼上連結");
+        }
+      });
+
+      el.inspectBtn.addEventListener("click", inspectCurrentUrl);
+      el.downloadBtn.addEventListener("click", () => startDownload());
+      el.downloadMp3Btn.addEventListener("click", () => startDownload(null, currentMp3Quality()));
+      el.previewDownloadBtn.addEventListener("click", () => {
+        startDownload(lastInspectedUrl ? [lastInspectedUrl] : null);
+      });
+      el.previewMp3Btn.addEventListener("click", () => {
+        startDownload(lastInspectedUrl ? [lastInspectedUrl] : null, currentMp3Quality());
+      });
+      el.localMp3Btn.addEventListener("click", () => el.localVideoInput.click());
+      el.localVideoInput.addEventListener("change", async () => {
+        const files = Array.from(el.localVideoInput.files || []);
+        el.localVideoInput.value = "";
+        for (const f of files) {
+          await extractLocalVideoToMp3(f);
+        }
+      });
+
+      el.toggleAdvancedBtn.addEventListener("click", () => {
+        el.advancedPanel.classList.toggle("show");
+      });
+
+      el.saveApiBtn.addEventListener("click", async () => {
+        const val = el.apiBaseInput.value.trim().replace(/\/+$/, "");
+        if (!val) return;
+        apiBase = val;
+        localStorage.setItem("vd_api_base", apiBase);
+        const ok = await checkHealth();
+        showToast(ok ? "已連線至指定引擎位址" : "無法連線至該位址");
+      });
+
+      el.statusPill.addEventListener("click", async () => {
+        const ok = await checkHealth();
+        showToast(ok ? "本機引擎連線正常" : "尚未偵測到本機下載引擎");
+      });
+      el.retryConnBtn.addEventListener("click", checkHealth);
+
+      // Mobile QR Code modal
+      el.qrOpenBtn.addEventListener("click", async () => {
+        if (!serverOnline) return showToast("請先啟動本機引擎");
+        try {
+          const info = await apiFetch("/api/lan-info");
+          el.qrImg.src = info.qr_svg_data_uri;
+          el.qrUrlText.textContent = info.mobile_url;
+          el.qrModal.classList.add("show");
+        } catch (err) {
+          showToast(`無法產生 QR Code：${err.message}`);
+        }
+      });
+      el.qrCloseBtn.addEventListener("click", () => el.qrModal.classList.remove("show"));
+      el.qrModal.addEventListener("click", (e) => {
+        if (e.target === el.qrModal) el.qrModal.classList.remove("show");
+      });
+      el.qrCopyBtn.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(el.qrUrlText.textContent);
+          showToast("已複製手機連線網址！");
+        } catch {
+          showToast(el.qrUrlText.textContent);
+        }
+      });
+
+      el.pickFolderBtn.addEventListener("click", async () => {
+        if (!serverOnline) return showToast("請先啟動本機引擎");
+        el.pickFolderBtn.disabled = true;
+        try {
+          const data = await apiFetch("/api/pick-folder", { method: "POST" });
+          if (data.download_dir) {
+            currentDownloadDir = data.download_dir;
+            el.folderPath.textContent = currentDownloadDir;
+            if (!data.cancelled) showToast("已更新儲存資料夾");
+          }
+        } catch (err) {
+          showToast(`無法變更資料夾：${err.message}`);
+        } finally {
+          el.pickFolderBtn.disabled = false;
+        }
+      });
+
+      el.openFolderBtn.addEventListener("click", async () => {
+        if (!serverOnline) return showToast("請先啟動本機引擎");
+        await apiFetch("/api/open-folder", {
+          method: "POST",
+          body: JSON.stringify({ folder: currentDownloadDir }),
+        }).catch(err => showToast(err.message));
+      });
+
+      el.clearFinishedBtn.addEventListener("click", async () => {
+        if (!serverOnline) return;
+        await apiFetch("/api/jobs/clear", { method: "POST" }).catch(() => {});
+        refreshJobs();
+      });
+
+      function renderAuthStatus(auth) {
+        if (!auth || !auth.platforms) return;
+        const labels = {
+          instagram: "IG",
+          facebook: "FB",
+          x: "X",
+          threads: "Threads",
+        };
+        for (const [key, shortName] of Object.entries(labels)) {
+          const btn = document.getElementById(`loginBtn-${key}`);
+          if (!btn) continue;
+          const loggedIn = Boolean(auth.platforms[key]);
+          btn.classList.toggle("btn-logged", loggedIn);
+          btn.classList.toggle("btn-secondary", !loggedIn);
+          btn.textContent = loggedIn ? `✓ ${shortName} 已登入` : `登入 ${shortName}`;
+        }
+        el.logoutCookiesBtn.style.display = auth.has_cookies ? "inline-flex" : "none";
+      }
+
+      async function refreshAuthStatus() {
+        if (!serverOnline) return;
+        try {
+          const auth = await apiFetch("/api/auth/status");
+          renderAuthStatus(auth);
+        } catch {}
+      }
+
+      el.authBar.addEventListener("click", async (e) => {
+        const loginBtn = e.target.closest("button[data-login]");
+        if (!loginBtn) return;
+        if (!serverOnline) return showToast("請先啟動 VideoDownloader.exe 本機引擎");
+        const platform = loginBtn.dataset.login;
+        try {
+          const res = await apiFetch("/api/auth/login", {
+            method: "POST",
+            body: JSON.stringify({ platform }),
+          });
+          showToast(res.message || "已開啟登入視窗，登入完成後將自動同步！");
+          if (res.auth) renderAuthStatus(res.auth);
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      el.importCookiesBtn.addEventListener("click", async () => {
+        if (!serverOnline) return showToast("請先啟動本機引擎");
+        el.importCookiesBtn.disabled = true;
+        try {
+          const res = await apiFetch("/api/auth/import-cookies", { method: "POST" });
+          if (!res.cancelled) {
+            showToast(`已成功匯入 ${res.imported} 筆 Cookie！`);
+            if (res.auth) renderAuthStatus(res.auth);
+          }
+        } catch (err) {
+          showToast(`匯入失敗：${err.message}`);
+        } finally {
+          el.importCookiesBtn.disabled = false;
+        }
+      });
+
+      el.logoutCookiesBtn.addEventListener("click", async () => {
+        if (!serverOnline) return;
+        try {
+          const res = await apiFetch("/api/auth/logout", { method: "POST", body: JSON.stringify({}) });
+          if (res.auth) renderAuthStatus(res.auth);
+          showToast("已清除所有已儲存的帳號登入狀態");
+        } catch (err) {
+          showToast(err.message);
+        }
+      });
+
+      // Init & Polling
+      let authTick = 0;
+      (async () => {
+        await checkHealth();
+        await refreshAuthStatus();
+        await refreshJobs();
+        setInterval(async () => {
+          if (serverOnline) {
+            await refreshJobs();
+            authTick++;
+            if (authTick % 3 === 0) await refreshAuthStatus();
+          } else {
+            const ok = await checkHealth();
+            if (ok) {
+              await refreshAuthStatus();
+              await refreshJobs();
+            }
+          }
+        }, 1200);
+      })();
+    })();
+  </script>
+</body>
+</html>
